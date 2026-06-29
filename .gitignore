@@ -1,0 +1,5 @@
+/database/
+test_koneksi.php
+test_fonnte.php
+test_otp_debug.php
+*.log

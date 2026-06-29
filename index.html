@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StarKids - Sistem Informasi Manajemen</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- LOGIN - tampil pertama -->
+<div id="pg-login">
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>StarKids</h1>
+      <p>Sistem Informasi Manajemen</p>
+    </div>
+    <div class="field-wrap">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Masukkan username..." onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="field-wrap">
+      <label>Password</label>
+      <div style="position:relative;">
+        <input type="password" id="loginPass" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter')doLogin()" style="padding-right:42px;">
+        <button tabindex="-1" onclick="var e=document.getElementById('loginPass');e.type=e.type==='password'?'text':'password'" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:17px;color:#666;">👁</button>
+      </div>
+    </div>
+    <div id="login-err" class="login-err"></div>
+    <button id="btn-login" onclick="doLogin()">MASUK</button>
+    <div style="text-align:center;margin-top:14px;">
+      <a href="#" onclick="showOTP();return false;" style="color:#f5c400;font-size:13px;font-weight:700;text-decoration:none;">Lupa Password?</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OTP - di luar semua container -->
+<div id="modal-otp" onclick="if(event.target===this)this.style.display='none'">
+  <div class="otp-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <span style="font-weight:800;font-size:15px;">🔑 Reset Password</span>
+      <button onclick="document.getElementById('modal-otp').style.display='none'" style="background:none;border:none;color:#888;cursor:pointer;font-size:24px;line-height:1;">×</button>
+    </div>
+    <div id="otp-step1">
+      <p style="color:#888;font-size:13px;margin-bottom:14px;">Masukkan nomor HP WhatsApp. OTP akan dikirim segera.</p>
+      <div class="field-wrap">
+        <label>Nomor HP / WhatsApp</label>
+        <input type="tel" id="otp-phone" placeholder="Contoh: 089520115346" onkeydown="if(event.key==='Enter')kirimOTP()">
+      </div>
+      <div id="otp-msg1" class="otp-msg"></div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="btn-batal" onclick="document.getElementById('modal-otp').style.display='none'">Batal</button>
+        <button class="btn-ok" id="btn-otp-kirim" onclick="kirimOTP()">📱 Kirim OTP</button>
+      </div>
+    </div>
+    <div id="otp-step2" style="display:none;">
+      <p style="color:#888;font-size:13px;margin-bottom:14px;">OTP dikirim. Masukkan kode dan buat password baru.</p>
+      <div class="field-wrap">
+        <label>Kode OTP (6 digit)</label>
+        <input type="text" id="otp-kode" maxlength="6" placeholder="- - - - - -" style="font-size:26px;text-align:center;letter-spacing:12px;font-weight:900;color:#f5c400;">
+      </div>
+      <div class="field-wrap">
+        <label>Password Baru</label>
+        <input type="password" id="otp-pass" placeholder="Minimal 6 karakter">
+      </div>
+      <div class="field-wrap">
+        <label>Konfirmasi Password</label>
+        <input type="password" id="otp-pass2" placeholder="Ulangi password baru" onkeydown="if(event.key==='Enter')verifyOTP()">
+      </div>
+      <div id="otp-msg2" class="otp-msg"></div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="btn-batal" onclick="document.getElementById('otp-step1').style.display='block';document.getElementById('otp-step2').style.display='none'">← Kembali</button>
+        <button class="btn-ok" onclick="verifyOTP()">✅ Ganti Password</button>
+      </div>
+      <div style="text-align:center;margin-top:10px;"><a href="#" onclick="kirimOTP(true);return false;" style="color:#666;font-size:12px;">Kirim ulang OTP</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP - tersembunyi sampai login -->
+<div id="pg-app" style="display:none;">
+  <nav class="navbar">
+    <div class="navbar-brand">StarKids</div>
+    <button class="nav-link" data-page="dashboard"  onclick="navigate('dashboard')">Dashboard</button>
+    <button class="nav-link" data-page="penjualan"  onclick="navigate('penjualan')">Penjualan</button>
+    <button class="nav-link" data-page="produk"     onclick="navigate('produk')">Produk</button>
+    <button class="nav-link" data-page="stok"       onclick="navigate('stok')">Stok</button>
+    <button class="nav-link" data-page="pengadaan"  onclick="navigate('pengadaan')">Pengadaan</button>
+    <button class="nav-link" data-page="supplier"   onclick="navigate('supplier')">Supplier</button>
+    <button class="nav-link admin-only" data-page="users"   onclick="navigate('users')">Users</button>
+    <button class="nav-link admin-only" data-page="laporan" onclick="navigate('laporan')">Laporan</button>
+    <div class="nav-right">
+      <div class="user-badge" id="navUser"></div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <div class="page" id="page-dashboard">
+    <div class="page-title">Dashboard</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">Menunggu ACC</div><div class="stat-value text-accent" id="dash-pending">0</div></div>
+      <div class="stat-card green"><div class="stat-label">Produk Aktif</div><div class="stat-value" id="dash-products">0</div></div>
+      <div class="stat-card orange"><div class="stat-label">Transaksi Hari Ini</div><div class="stat-value" id="dash-today">0</div></div>
+      <div class="stat-card red"><div class="stat-label">Stok Menipis</div><div class="stat-value" id="dash-lowstock">0</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+      <div class="card"><div class="card-header"><span class="card-title">Produk Terlaris</span></div><div class="card-body" style="padding:0;"><table><thead><tr><th>#</th><th>Produk</th><th>Terjual</th><th>Omset</th></tr></thead><tbody id="dash-top-products"></tbody></table></div></div>
+      <div class="card"><div class="card-header"><span class="card-title">Transaksi Terbaru</span></div><div class="card-body" style="padding:0;"><table><thead><tr><th>Kode</th><th>Kasir</th><th>Total</th><th>Tanggal</th></tr></thead><tbody id="dash-recent-sales"></tbody></table></div></div>
+    </div>
+    <div class="card"><div class="card-header"><span class="card-title">Stok Menipis (≤5)</span></div><div class="card-body" style="padding:0;"><table><thead><tr><th>SKU</th><th>Produk</th><th>Kategori</th><th>Stok</th></tr></thead><tbody id="dash-lowstock-table"></tbody></table></div></div>
+  </div>
+
+  <!-- PENJUALAN -->
+  <div class="page" id="page-penjualan">
+    <div class="page-title">Penjualan</div>
+    <div class="pos-grid">
+      <div>
+        <div class="card"><div class="card-header"><span class="card-title">Cari Produk</span></div>
+          <div class="card-body">
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <div class="search-bar" style="flex:1;"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="pos-search" placeholder="Nama / SKU produk..." oninput="posSearch()"></div>
+              <select id="pos-kat-filter" onchange="posSearch()" style="width:150px;"><option value="">Semua Kategori</option></select>
+            </div>
+            <div id="pos-results"></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">Keranjang</span></div>
+          <div class="card-body" style="padding:0;min-height:80px;">
+            <div id="cart-empty" class="empty-state" style="padding:20px;">🛒 Belum ada barang dipilih</div>
+            <div id="cart-items" style="padding:0 14px;"></div>
+          </div>
+        </div>
+        <div class="card admin-only" style="margin-top:14px;">
+          <div class="card-header"><span class="card-title">History Penjualan</span>
+            <div style="display:flex;gap:6px;"><input type="date" id="hist-jual-from" style="width:130px;"><input type="date" id="hist-jual-to" style="width:130px;"><button class="btn btn-secondary btn-sm" onclick="loadHistJual()">Filter</button></div>
+          </div>
+          <div class="card-body" style="padding:0;"><table><thead><tr><th>Kode</th><th>Kasir</th><th>Total</th><th>Diskon</th><th>Tanggal</th><th></th></tr></thead><tbody id="hist-jual-tbody"></tbody></table></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="position:sticky;top:68px;"><div class="card-header"><span class="card-title">Ringkasan</span></div>
+          <div class="card-body">
+            <div class="form-group" style="margin-bottom:10px;"><label class="field-label">Diskon (Rp)</label><input id="pos-diskon" type="number" value="0" min="0" oninput="calcTotal()"></div>
+            <div style="background:var(--surface2);border-radius:10px;padding:14px;">
+              <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">Subtotal</span><span id="sum-subtotal" style="font-weight:700;">Rp 0</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">Diskon</span><span id="sum-diskon" style="color:var(--red);font-weight:700;">Rp 0</span></div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0 4px;"><span style="font-size:16px;font-weight:800;">TOTAL</span><span id="sum-total" style="font-size:20px;font-weight:800;color:var(--accent);">Rp 0</span></div>
+            </div>
+            <button onclick="posBayar()" style="width:100%;background:var(--accent);border:none;border-radius:8px;padding:14px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:#000;cursor:pointer;margin-top:12px;">💳 BAYAR & CETAK STRUK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUK -->
+  <div class="page" id="page-produk">
+    <div class="page-title">Produk</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+      <div class="search-bar" style="flex:1;max-width:300px;"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="prod-search" placeholder="Cari nama / SKU..." oninput="renderProduk()"></div>
+      <select id="prod-kat-filter" onchange="renderProduk()" style="width:150px;"><option value="">Semua Kategori</option></select>
+      <select id="prod-status-filter" onchange="renderProduk()" style="width:130px;"><option value="">Semua Status</option><option value="enable">Aktif</option><option value="disable">Nonaktif</option></select>
+      <button class="btn btn-secondary" onclick="exportProdukCSV()">Ekspor CSV</button>
+      <span id="prod-badge" class="badge badge-admin"></span>
+    </div>
+    <div id="prod-grid" class="prod-grid"></div>
+    <div id="prod-empty" class="empty-state hidden">📦 Tidak ada produk ditemukan.</div>
+
+  </div>
+
+  <!-- STOK -->
+  <div class="page" id="page-stok">
+    <div class="page-title">Stok</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+      <div class="search-bar" style="flex:1;max-width:300px;"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="stok-search" placeholder="Cari nama / SKU..." oninput="renderStok()"></div>
+      <select id="stok-kat-filter" onchange="renderStok()" style="width:150px;"><option value="">Semua Kategori</option></select>
+      <button class="btn btn-secondary" onclick="exportStokCSV()">Ekspor CSV</button>
+      <span id="stok-badge" class="badge badge-admin"></span>
+    </div>
+    <div class="card"><div class="card-body" style="padding:0;"><table><thead><tr><th>Produk</th><th>Harga Modal</th><th>Harga Jual</th><th>Stok</th><th>Kategori</th><th>Satuan</th><th></th></tr></thead><tbody id="stok-tbody"></tbody></table><div id="stok-empty" class="empty-state hidden">📦 Tidak ada data stok.</div></div></div>
+  </div>
+
+  <!-- PENGADAAN -->
+  <div class="page" id="page-pengadaan">
+    <div class="page-title">Pengadaan Barang</div>
+    <div class="pengadaan-grid">
+      <div>
+        <div class="card"><div class="card-header"><span class="card-title">Form Input Barang</span></div>
+          <div class="card-body">
+            <div class="form-group mb-2"><label class="field-label">Supplier <span class="req">*</span></label><select id="pg-supplier"><option value="">-- Pilih Supplier --</option></select></div>
+            <div class="form-group mb-2"><label class="field-label">Catatan</label><input id="pg-catatan" placeholder="Catatan pengadaan..."></div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+            <div class="form-row cols-2 mb-2">
+              <div><label class="field-label">SKU (opsional)</label><input id="pg-sku" placeholder="Scan / ketik SKU..." oninput="pgSkuLookup()"><small style="color:var(--muted);font-size:10px;">Jika dikenal, data terisi & terkunci</small></div>
+              <div><label class="field-label">Nama Barang <span class="req">*</span></label><input id="pg-nama" placeholder="Nama barang..."></div>
+            </div>
+            <div class="form-row cols-3 mb-2">
+              <div><label class="field-label">Harga Modal</label><input id="pg-modal" type="number" placeholder="0" min="0"></div>
+              <div><label class="field-label">Harga Jual</label><input id="pg-jual" type="number" placeholder="0" min="0"></div>
+              <div><label class="field-label">Qty <span class="req">*</span></label><input id="pg-qty" type="number" placeholder="0" min="1"></div>
+            </div>
+            <div class="form-group mb-2">
+              <label class="field-label">Foto Barang <span style="color:var(--muted);font-weight:400;">(opsional)</span></label>
+              <div id="pg-item-foto-area" onclick="document.getElementById('pg-item-foto-input').click()" style="height:70px;border:2px dashed var(--border);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface2);" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                <span id="pg-item-foto-placeholder" style="color:var(--muted);font-size:12px;pointer-events:none;">📸 Upload foto barang ini</span>
+                <img id="pg-item-foto-preview" src="" alt="" style="display:none;height:54px;width:54px;object-fit:cover;border-radius:6px;">
+              </div>
+              <input type="file" id="pg-item-foto-input" accept="image/*" class="hidden" onchange="pgPreviewItemFoto(event)">
+            </div>
+            <div class="form-row cols-2 mb-2">
+              <div>
+                <label class="field-label">Kategori <span class="req">*</span></label>
+                <div style="display:flex;gap:6px;align-items:center;"><select id="pg-kat" style="flex:1;"><option value="">-- Pilih --</option></select><button class="btn btn-secondary btn-xs" onclick="pgToggleKat()">+</button></div>
+                <div id="pg-kat-form" class="hidden" style="margin-top:6px;display:flex;gap:6px;"><input id="pg-kat-name" placeholder="Kategori baru..." style="flex:1;font-size:12px;" onkeydown="if(event.key==='Enter')pgTambahKat()"><button class="btn btn-success btn-xs" onclick="pgTambahKat()">Simpan</button><button class="btn btn-secondary btn-xs" onclick="pgToggleKat()">✕</button></div>
+              </div>
+              <div>
+                <label class="field-label">Satuan</label>
+                <div style="display:flex;gap:6px;align-items:center;"><select id="pg-satuan" style="flex:1;"><option value="pcs">pcs</option></select><button class="btn btn-secondary btn-xs" onclick="pgToggleSatuan()">+</button></div>
+                <div id="pg-satuan-form" class="hidden" style="margin-top:6px;display:flex;gap:6px;"><input id="pg-satuan-name" placeholder="Satuan baru..." style="flex:1;font-size:12px;" onkeydown="if(event.key==='Enter')pgTambahSatuan()"><button class="btn btn-success btn-xs" onclick="pgTambahSatuan()">Simpan</button><button class="btn btn-secondary btn-xs" onclick="pgToggleSatuan()">✕</button></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;"><button class="btn btn-primary" style="flex:1;" onclick="pgAddDraft()">+ Tambah ke Draft</button><button class="btn btn-secondary" onclick="pgReset()">Reset</button></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">Draft Pembelian</span><button class="btn btn-primary btn-sm" onclick="pgKirimAcc()">📤 Kirim untuk ACC</button></div>
+          <div class="card-body" style="padding:0;"><div id="pg-draft-empty" class="empty-state" style="padding:20px;">Draft kosong. Tambahkan barang di atas.</div><table id="pg-draft-table" class="hidden"><thead><tr><th>Foto</th><th>SKU</th><th>Nama</th><th>Modal</th><th>Jual</th><th>Qty</th><th></th></tr></thead><tbody id="pg-draft-tbody"></tbody></table></div>
+        </div>
+      </div>
+      <div>
+        <div class="card admin-only"><div class="card-header"><span class="card-title">ACC Pengadaan</span><span class="text-muted" style="font-size:11px;">Stok bertambah setelah ACC</span></div>
+          <div class="card-body" style="padding:0;"><table><thead><tr><th>Kode</th><th>Supplier</th><th>Oleh</th><th>Tanggal</th><th>Item</th><th>Action</th></tr></thead><tbody id="acc-tbody"></tbody></table><div id="acc-empty" class="empty-state hidden" style="padding:20px;">Tidak ada pengadaan pending.</div></div>
+        </div>
+        <div class="card admin-only" style="margin-top:14px;">
+          <div class="card-header"><span class="card-title">History Barang Masuk</span>
+            <div style="display:flex;gap:6px;"><input type="date" id="hist-masuk-from" style="width:130px;"><input type="date" id="hist-masuk-to" style="width:130px;"><button class="btn btn-secondary btn-sm" onclick="loadHistMasuk()">Filter</button></div>
+          </div>
+          <div class="card-body" style="padding:0;"><table><thead><tr><th>Kode</th><th>Supplier</th><th>Oleh</th><th>Tanggal</th><th>Catatan</th><th>Status</th><th></th></tr></thead><tbody id="hist-masuk-tbody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPPLIER -->
+  <div class="page" id="page-supplier">
+    <div class="page-title">Supplier</div>
+    <div style="display:grid;grid-template-columns:350px 1fr;gap:18px;">
+      <div class="card"><div class="card-header"><span id="sup-form-title" class="card-title">Tambah Supplier</span></div>
+        <div class="card-body"><input type="hidden" id="sup-id">
+          <div class="form-group mb-2"><label class="field-label">Nama <span class="req">*</span></label><input id="sup-name" placeholder="Nama supplier..."></div>
+          <div class="form-group mb-2"><label class="field-label">No HP <span class="req">*</span></label><small style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Wajib untuk kontak pemesanan</small><input id="sup-phone" placeholder="08xxxxxxxxxx..."></div>
+          <div class="form-group mb-2"><label class="field-label">Alamat <span class="req">*</span></label><small style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Wajib sebagai data resmi</small><textarea id="sup-address" rows="3" placeholder="Alamat lengkap..." style="width:100%;resize:vertical;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;color:var(--text);font-family:Nunito,sans-serif;font-size:13px;"></textarea></div>
+          <div style="display:flex;gap:8px;"><button class="btn btn-primary" style="flex:1;" onclick="saveSupplier()">Simpan</button><button class="btn btn-secondary" onclick="resetSupplier()">Reset</button></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Daftar Supplier</span><div class="search-bar" style="width:200px;"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="sup-search" placeholder="Cari supplier..." oninput="renderSupplier()"></div></div>
+        <div class="card-body" style="padding:0;"><table><thead><tr><th>Nama</th><th>No HP</th><th>Alamat</th><th>Action</th></tr></thead><tbody id="sup-tbody"></tbody></table><div id="sup-empty" class="empty-state hidden" style="padding:20px;">Belum ada supplier.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div class="page" id="page-users">
+    <div class="page-title">Kelola Users</div>
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:18px;">
+      <div class="card"><div class="card-header"><span class="card-title">Tambah User</span></div>
+        <div class="card-body">
+          <div class="form-group mb-2"><label class="field-label">Nama</label><input id="u-name" placeholder="Nama lengkap"></div>
+          <div class="form-group mb-2"><label class="field-label">Username</label><input id="u-username" placeholder="Username"></div>
+          <div class="form-group mb-2"><label class="field-label">No HP / WhatsApp</label><small style="display:block;color:var(--muted);font-size:11px;margin-bottom:4px;">Untuk reset password via OTP</small><input id="u-phone" type="tel" placeholder="08xxxxxxxxxx"></div>
+          <div class="form-group mb-2"><label class="field-label">Password</label><div style="position:relative;"><input id="u-password" type="password" placeholder="Password" style="padding-right:40px;"><button tabindex="-1" onclick="var e=document.getElementById('u-password');e.type=e.type==='password'?'text':'password'" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;color:var(--muted);">👁</button></div></div>
+          <div class="form-group mb-2"><label class="field-label">Role</label><select id="u-role"><option value="kasir">Kasir</option><option value="admin">Admin</option></select></div>
+          <button class="btn btn-primary" style="width:100%;" onclick="addUser()">Tambah User</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Daftar Users</span></div><div class="card-body" style="padding:0;"><table><thead><tr><th>Nama</th><th>Username</th><th>No HP</th><th>Role</th><th>Action</th></tr></thead><tbody id="users-tbody"></tbody></table></div></div>
+    </div>
+  </div>
+
+  <!-- LAPORAN -->
+  <div class="page" id="page-laporan">
+    <div class="page-title">Laporan Penjualan</div>
+    <div class="report-filters">
+      <div><label class="field-label">Dari</label><input type="date" id="lap-from"></div>
+      <div><label class="field-label">Sampai</label><input type="date" id="lap-to"></div>
+      <button class="btn btn-primary" onclick="lapFilter()">Terapkan</button>
+      <button class="filter-btn" onclick="lapToday()">Hari Ini</button>
+      <button class="filter-btn" onclick="lapYesterday()">Kemarin</button>
+      <button class="filter-btn" onclick="lapWeek()">Minggu Ini</button>
+      <button class="filter-btn" onclick="lapMonth()">Bulan Ini</button>
+      <button class="btn btn-secondary" onclick="lapExportCSV()">Ekspor CSV</button>
+    </div>
+    <div class="lap-stat-grid">
+      <div class="stat-card"><div class="stat-label">Transaksi</div><div class="stat-value" id="lap-trx">0</div></div>
+      <div class="stat-card green"><div class="stat-label">Omset</div><div class="stat-value" style="font-size:20px;" id="lap-omset">Rp 0</div></div>
+      <div class="stat-card orange"><div class="stat-label">Item Terjual</div><div class="stat-value" id="lap-items">0</div></div>
+      <div class="stat-card green"><div class="stat-label">Pendapatan Bersih</div><div class="stat-value" style="font-size:18px;" id="lap-bersih">Rp 0</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+      <div class="card"><div class="card-header"><span class="card-title">Produk Terlaris</span></div><div class="card-body" style="padding:0;"><table><thead><tr><th>#</th><th>Produk</th><th>Qty</th><th>Omset</th></tr></thead><tbody id="lap-top-prod"></tbody></table></div></div>
+      <div class="card"><div class="card-header"><span class="card-title">Performa Kasir</span></div><div class="card-body" style="padding:0;"><table><thead><tr><th>Kasir</th><th>Transaksi</th><th>Omset</th></tr></thead><tbody id="lap-kasir"></tbody></table></div></div>
+    </div>
+    <div class="card"><div class="card-header"><span class="card-title">Detail Transaksi</span></div><div class="card-body" style="padding:0;"><table><thead><tr><th>Kode</th><th>Kasir</th><th>Total</th><th>Diskon</th><th>Tanggal</th><th></th></tr></thead><tbody id="lap-trx-tbody"></tbody></table></div></div>
+  </div>
+
+  <!-- MODAL PRODUK -->
+  <div class="modal-overlay hidden" id="modal-produk">
+    <div class="modal" style="width:660px;"><div class="modal-header"><span class="modal-title" id="mp-title">Edit Produk</span><button class="modal-close" onclick="closeModal('modal-produk')">×</button></div>
+      <div id="mp-locked-notice" class="hidden" style="background:rgba(245,196,0,0.12);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;margin:12px 18px 0;font-size:11px;color:var(--accent);">⚠️ Stok dapat dikurangi. Jika stok dikurangi, <b>Keterangan wajib diisi</b>.</div>
+      <div class="modal-body"><input type="hidden" id="mp-id">
+        <div class="img-upload-area mb-3" onclick="document.getElementById('mp-img-input').click()"><img id="mp-img-preview" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"><div id="mp-img-placeholder"><div style="font-size:32px;">📷</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Klik untuk upload gambar (opsional)</div></div></div>
+        <input type="file" id="mp-img-input" accept="image/*" class="hidden" onchange="previewImg(event)">
+        <div class="form-row cols-2 mb-2"><div><label class="field-label">Nama Produk <span class="req">*</span></label><input id="mp-name"></div><div><label class="field-label">SKU</label><input id="mp-sku" placeholder="Auto-generate jika kosong"></div></div>
+        <div class="form-row cols-3 mb-2"><div><label class="field-label">Harga Modal <span class="req">*</span></label><input id="mp-modal" type="number" min="0"></div><div><label class="field-label">Harga Jual <span class="req">*</span></label><input id="mp-jual" type="number" min="0"></div><div><label class="field-label" id="mp-stok-label">Stok Awal</label><input id="mp-stok" type="number" value="0" min="0"></div></div>
+        <div class="form-row cols-2 mb-2"><div><label class="field-label">Kategori <span class="req">*</span></label><select id="mp-kat"><option value="">-- Pilih Kategori --</option></select></div><div><label class="field-label">Satuan</label><select id="mp-satuan"><option value="pcs">pcs</option></select></div></div>
+        <div class="form-row cols-2 mb-2"><div><label class="field-label">Status</label><select id="mp-status"><option value="enable">Aktif</option><option value="disable">Nonaktif</option></select></div><div id="mp-catatan-wrap" class="hidden"><label class="field-label" id="mp-catatan-label">Keterangan Edit</label><input id="mp-catatan" placeholder="Alasan perubahan..."></div></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-produk')">Batal</button><button class="btn btn-primary" onclick="saveProduk()">Simpan</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH STOK -->
+  <div class="modal-overlay hidden" id="modal-tambah-stok">
+    <div class="modal" style="width:420px;">
+      <div class="modal-header"><span class="modal-title">➕ Tambah Stok</span><button class="modal-close" onclick="closeModal('modal-tambah-stok')">×</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="ts-prod-id">
+        <!-- Info produk (readonly) -->
+        <div style="background:var(--surface2);border-radius:8px;padding:12px;margin-bottom:16px;">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Info Produk</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><div style="font-size:10px;color:var(--muted);">Nama</div><div id="ts-info-name" style="font-weight:700;font-size:13px;"></div></div>
+            <div><div style="font-size:10px;color:var(--muted);">SKU</div><div id="ts-info-sku" style="font-weight:700;font-size:13px;"></div></div>
+            <div><div style="font-size:10px;color:var(--muted);">Harga Modal</div><div id="ts-info-modal" style="font-weight:700;font-size:13px;"></div></div>
+            <div><div style="font-size:10px;color:var(--muted);">Harga Jual</div><div id="ts-info-jual" style="font-weight:700;font-size:13px;"></div></div>
+            <div><div style="font-size:10px;color:var(--muted);">Kategori</div><div id="ts-info-kat" style="font-weight:700;font-size:13px;"></div></div>
+            <div><div style="font-size:10px;color:var(--muted);">Satuan</div><div id="ts-info-satuan" style="font-weight:700;font-size:13px;"></div></div>
+          </div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);"><div style="font-size:10px;color:var(--muted);">Stok Saat Ini</div><div id="ts-info-stok" style="font-weight:800;font-size:18px;color:var(--accent);"></div></div>
+        </div>
+        <!-- Field tambah stok -->
+        <div class="mb-2">
+          <label class="field-label">Tambah Stok <span class="req">*</span></label>
+          <input id="ts-jumlah" type="number" min="1" value="1" placeholder="Jumlah stok yang ditambah">
+        </div>
+        <div class="mb-2">
+          <label class="field-label">Keterangan</label>
+          <input id="ts-catatan" placeholder="Alasan penambahan stok...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-tambah-stok')">Batal</button>
+        <button class="btn btn-primary" onclick="saveTambahStok()">➕ Tambah Stok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HISTORY STOK -->
+  <div class="modal-overlay hidden" id="modal-hist-stok"><div class="modal" style="width:680px;"><div class="modal-header"><span class="modal-title" id="hist-stok-title">History Stok</span><button class="modal-close" onclick="closeModal('modal-hist-stok')">×</button></div><div class="modal-body" style="padding:0;"><table><thead><tr><th>User</th><th>Tipe</th><th>Qty</th><th>Sisa Stok</th><th>Waktu</th><th>Keterangan</th></tr></thead><tbody id="hist-stok-tbody"></tbody></table></div></div></div>
+
+  <!-- MODAL DETAIL TRANSAKSI -->
+  <div class="modal-overlay hidden" id="modal-detail"><div class="modal" style="width:520px;"><div class="modal-header"><span class="modal-title" id="modal-detail-title">Detail Transaksi</span><button class="modal-close" onclick="closeModal('modal-detail')">×</button></div><div class="modal-body" style="padding:0;"><table><thead><tr><th>Produk</th><th>SKU</th><th>Qty</th><th>Harga</th><th>Total</th></tr></thead><tbody id="modal-detail-tbody"></tbody></table></div></div></div>
+
+  <!-- MODAL DETAIL PENGADAAN -->
+  <div class="modal-overlay hidden" id="modal-detail-pgd"><div class="modal" style="width:560px;"><div class="modal-header"><span class="modal-title" id="modal-pgd-title">Detail Pengadaan</span><button class="modal-close" onclick="closeModal('modal-detail-pgd')">×</button></div><div class="modal-body" style="padding:0;"><table><thead><tr><th>Nama Produk</th><th>SKU</th><th>Qty</th><th>Harga Modal</th><th>Harga Jual</th></tr></thead><tbody id="modal-pgd-tbody"></tbody></table></div></div></div>
+
+  <!-- STRUK -->
+  <div class="receipt-modal hidden" id="receipt-modal" onclick="if(event.target===this)closeStruk()">
+    <div class="receipt-box"><h2>STARKIDS</h2><p>Jl. Kartini No.46, Pematang Siantar</p><p id="receipt-date"></p><hr class="receipt-divider"><div id="receipt-items"></div><hr class="receipt-divider"><div class="receipt-row"><span>Subtotal</span><span id="receipt-subtotal"></span></div><div class="receipt-row"><span>Diskon</span><span id="receipt-diskon"></span></div><div class="receipt-total"><span>TOTAL</span><span id="receipt-total"></span></div><div id="receipt-kasir" style="margin-top:10px;font-size:11px;text-align:center;color:#555;"></div><div style="text-align:center;margin:10px 0 4px;padding-top:8px;border-top:1px dashed #ccc;font-size:10px;color:#888;font-style:italic;">⚠️ Barang yang sudah dibeli tidak bisa dikembalikan</div><div class="receipt-actions"><button onclick="printStruk()" style="background:#111;color:#fff;">🖨️ Print</button><button onclick="closeStruk()" style="background:#eee;color:#111;">Tutup</button></div></div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+</div><!-- end pg-app -->
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>

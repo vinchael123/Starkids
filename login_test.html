@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Test</title>
+</head>
+<body style="margin:0;background:#0d0d0d;display:flex;align-items:center;justify-content:center;min-height:100vh;">
+  <div style="background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:40px 36px;width:400px;max-width:95vw;">
+    <h1 style="font-family:sans-serif;font-size:36px;color:#f5c400;text-align:center;margin:0 0 8px;">StarKids</h1>
+    <p style="color:#888;font-size:12px;text-align:center;margin:0 0 24px;">SISTEM INFORMASI MANAJEMEN</p>
+
+    <div style="margin-bottom:14px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Username</label>
+      <input id="loginUser" type="text" placeholder="Username..."
+        style="width:100%;box-sizing:border-box;background:#0d0d0d;border:1px solid #444;border-radius:8px;padding:12px 14px;color:#f0f0f0;font-size:14px;"
+        onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Password</label>
+      <input id="loginPass" type="password" placeholder="Password..."
+        style="width:100%;box-sizing:border-box;background:#0d0d0d;border:1px solid #444;border-radius:8px;padding:12px 14px;color:#f0f0f0;font-size:14px;"
+        onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <div id="login-error" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.5);border-radius:8px;padding:10px 14px;font-size:13px;color:#ff8080;font-weight:700;margin-bottom:12px;"></div>
+
+    <button onclick="doLogin()"
+      style="width:100%;background:#f5c400;border:none;border-radius:8px;padding:14px;font-size:18px;font-weight:900;letter-spacing:3px;color:#000;cursor:pointer;">
+      MASUK
+    </button>
+
+    <div style="text-align:center;margin-top:14px;">
+      <a href="#" onclick="alert('Fitur reset password');return false;" style="color:#f5c400;font-size:12px;font-weight:700;text-decoration:none;">Lupa Password?</a>
+    </div>
+  </div>
+
+  <script>
+  const API = './api/index.php';
+
+  async function doLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value.trim();
+    const errEl = document.getElementById('login-error');
+
+    errEl.style.display = 'none';
+    errEl.textContent = '';
+
+    if (!u || !p) {
+      errEl.textContent = 'Username dan password wajib diisi!';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    try {
+      const url = new URL(API, location.href);
+      url.searchParams.set('resource', 'login');
+      const res  = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u, password: p })
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        errEl.textContent = data.message || 'Login gagal';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      // Login sukses - pindah ke app utama
+      alert('Login sukses sebagai ' + data.data.name + '! Redirect ke index.html...');
+      sessionStorage.setItem('sk_user', JSON.stringify(data.data));
+      window.location.href = 'index.html';
+    } catch(e) {
+      errEl.textContent = 'Tidak dapat terhubung ke server: ' + e.message;
+      errEl.style.display = 'block';
+    }
+  }
+  </script>
+</body>
+</html>

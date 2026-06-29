@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StarKids - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d0d0d;
+      background-image: radial-gradient(circle at 20% 50%, rgba(245,196,0,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255,94,26,0.06) 0%, transparent 40%);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; font-family: 'Nunito', sans-serif;
+    }
+    .box {
+      background: #1a1a1a; border: 1px solid #333; border-radius: 16px;
+      padding: 40px 36px; width: 400px; max-width: 95vw;
+      box-shadow: 0 0 60px rgba(245,196,0,0.08);
+    }
+    .logo { text-align: center; margin-bottom: 28px; }
+    .logo h1 { font-family: 'Bebas Neue', sans-serif; font-size: 56px; letter-spacing: 5px; color: #f5c400; line-height: 1; }
+    .logo p  { color: #666; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin-top: 6px; }
+    label { display: block; font-size: 11px; font-weight: 700; color: #777; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .field { margin-bottom: 16px; }
+    input[type=text], input[type=password] {
+      width: 100%; background: #0d0d0d; border: 1px solid #444;
+      border-radius: 8px; padding: 12px 14px; color: #f0f0f0;
+      font-family: 'Nunito', sans-serif; font-size: 14px;
+      transition: border-color 0.2s; outline: none;
+    }
+    input[type=text]:focus, input[type=password]:focus { border-color: #f5c400; }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 42px; }
+    .pw-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #555; cursor: pointer; font-size: 16px; }
+    .pw-eye:hover { color: #f5c400; }
+    .error-box {
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4);
+      border-radius: 8px; padding: 10px 14px; color: #ff8080;
+      font-size: 13px; font-weight: 700; margin-bottom: 14px; display: none;
+    }
+    .btn-masuk {
+      width: 100%; background: #f5c400; border: none; border-radius: 8px;
+      padding: 14px; font-family: 'Bebas Neue', sans-serif; font-size: 22px;
+      letter-spacing: 4px; color: #000; cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-masuk:hover { opacity: 0.85; }
+    .btn-masuk:disabled { opacity: 0.5; cursor: not-allowed; }
+    .forgot { text-align: center; margin-top: 14px; }
+    .forgot a { color: #f5c400; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .forgot a:hover { opacity: 0.8; }
+
+    /* Modal OTP */
+    #modal-otp {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85); z-index: 9999;
+      align-items: center; justify-content: center;
+    }
+    .otp-box {
+      background: #1a1a1a; border: 1px solid #444; border-radius: 12px;
+      width: 420px; max-width: 95vw; padding: 24px;
+    }
+    .otp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .otp-title { font-weight: 800; font-size: 15px; color: #f0f0f0; }
+    .otp-close { background: none; border: none; color: #888; cursor: pointer; font-size: 24px; }
+    .otp-input-big {
+      width: 100%; background: #0d0d0d; border: 1px solid #444; border-radius: 8px;
+      padding: 14px; color: #f5c400; font-size: 28px; text-align: center;
+      letter-spacing: 14px; font-weight: 900; font-family: monospace; outline: none;
+    }
+    .otp-input-big:focus { border-color: #f5c400; }
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-cancel { flex: 1; padding: 11px; background: #252525; border: 1px solid #444; border-radius: 8px; color: #f0f0f0; cursor: pointer; font-weight: 700; font-size: 13px; }
+    .btn-ok { flex: 2; padding: 11px; background: #f5c400; border: none; border-radius: 8px; color: #000; cursor: pointer; font-weight: 700; font-size: 13px; }
+    .otp-msg { margin-top: 12px; font-size: 12px; font-weight: 700; }
+    .otp-msg.err { color: #ff8080; }
+    .otp-msg.ok  { color: #22c55e; }
+    .otp-msg.info { color: #f5c400; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <div class="logo">
+    <h1>StarKids</h1>
+    <p>Sistem Informasi Manajemen</p>
+  </div>
+
+  <div class="field">
+    <label>Username</label>
+    <input type="text" id="u" placeholder="Masukkan username..." onkeydown="if(event.key==='Enter')login()">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <div class="pw-wrap">
+      <input type="password" id="p" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter')login()">
+      <button class="pw-eye" tabindex="-1" onclick="togglePw()">👁</button>
+    </div>
+  </div>
+
+  <div class="error-box" id="err"></div>
+
+  <button class="btn-masuk" id="btnMasuk" onclick="login()">MASUK</button>
+
+  <div class="forgot">
+    <a href="#" onclick="showOtpModal();return false;">Lupa Password?</a>
+  </div>
+</div>
+
+<!-- Modal Reset Password OTP -->
+<div id="modal-otp" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;">
+  <div class="otp-box">
+    <div class="otp-header">
+      <span class="otp-title">🔑 Reset Password via OTP</span>
+      <button class="otp-close" onclick="closeOtpModal()">×</button>
+    </div>
+
+    <!-- Step 1 -->
+    <div id="otp-s1">
+      <p style="color:#888;font-size:13px;margin-bottom:14px;">Masukkan nomor HP WhatsApp kamu. Kode OTP akan dikirim segera.</p>
+      <div class="field">
+        <label>Nomor HP / WhatsApp</label>
+        <input type="tel" id="otp-phone" placeholder="Contoh: 089520115346" onkeydown="if(event.key==='Enter')kirimOTP()">
+      </div>
+      <div id="otp-msg1" class="otp-msg"></div>
+      <div class="btn-row">
+        <button class="btn-cancel" onclick="closeOtpModal()">Batal</button>
+        <button class="btn-ok" id="btn-kirim" onclick="kirimOTP()">📱 Kirim OTP ke WhatsApp</button>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div id="otp-s2" style="display:none;">
+      <p style="color:#888;font-size:13px;margin-bottom:14px;">OTP dikirim ke WhatsApp kamu. Masukkan kode dan password baru.</p>
+      <div class="field">
+        <label>Kode OTP (6 digit)</label>
+        <input type="text" id="otp-kode" class="otp-input-big" maxlength="6" placeholder="------">
+      </div>
+      <div class="field">
+        <label>Password Baru</label>
+        <div class="pw-wrap">
+          <input type="password" id="otp-pass" placeholder="Minimal 6 karakter">
+          <button class="pw-eye" tabindex="-1" onclick="togglePwEl('otp-pass')">👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Konfirmasi Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="otp-pass2" placeholder="Ulangi password baru" onkeydown="if(event.key==='Enter')verifyOTP()">
+          <button class="pw-eye" tabindex="-1" onclick="togglePwEl('otp-pass2')">👁</button>
+        </div>
+      </div>
+      <div id="otp-msg2" class="otp-msg"></div>
+      <div class="btn-row">
+        <button class="btn-cancel" onclick="backOtp()">← Kembali</button>
+        <button class="btn-ok" onclick="verifyOTP()">✅ Ganti Password</button>
+      </div>
+      <div style="text-align:center;margin-top:10px;"><a href="#" onclick="kirimOTP(true);return false;" style="color:#666;font-size:12px;">Kirim ulang OTP</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = './api/index.php';
+let otpPhone = '';
+
+// Jika sudah login, langsung ke index.html
+if (sessionStorage.getItem('sk_user')) {
+  window.location.href = 'index.html';
+}
+
+function togglePw() {
+  const el = document.getElementById('p');
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+function togglePwEl(id) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function showErr(msg) {
+  const el = document.getElementById('err');
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideErr() {
+  const el = document.getElementById('err');
+  el.textContent = ''; el.style.display = 'none';
+}
+
+async function login() {
+  hideErr();
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value.trim();
+  if (!u || !p) { showErr('Username dan password wajib diisi!'); return; }
+
+  const btn = document.getElementById('btnMasuk');
+  btn.textContent = 'Masuk...'; btn.disabled = true;
+
+  try {
+    const url = new URL(API, location.href);
+    url.searchParams.set('resource', 'login');
+    const res  = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u, password:p}) });
+    const data = await res.json();
+    if (!data.success) { showErr(data.message || 'Login gagal. Periksa username & password.'); return; }
+    sessionStorage.setItem('sk_user', JSON.stringify(data.data));
+    window.location.href = 'index.html';
+  } catch(e) {
+    showErr('Tidak dapat terhubung ke server. Pastikan XAMPP berjalan.');
+  } finally {
+    btn.textContent = 'MASUK'; btn.disabled = false;
+  }
+}
+
+function showOtpModal() {
+  document.getElementById('modal-otp').style.display = 'flex';
+  document.getElementById('otp-s1').style.display = 'block';
+  document.getElementById('otp-s2').style.display = 'none';
+  document.getElementById('otp-phone').value = '';
+  document.getElementById('otp-kode').value = '';
+  document.getElementById('otp-pass').value = '';
+  document.getElementById('otp-pass2').value = '';
+  setOtpMsg('msg1',''); setOtpMsg('msg2','');
+  otpPhone = '';
+}
+function closeOtpModal() { document.getElementById('modal-otp').style.display = 'none'; }
+function backOtp() { document.getElementById('otp-s1').style.display='block'; document.getElementById('otp-s2').style.display='none'; setOtpMsg('msg2',''); }
+
+function setOtpMsg(id, msg, type='') {
+  const el = document.getElementById('otp-'+id);
+  el.textContent = msg;
+  el.className = 'otp-msg' + (type?' '+type:'');
+}
+
+async function kirimOTP(resend=false) {
+  const phone = document.getElementById('otp-phone').value.trim();
+  if (!phone) { setOtpMsg('msg1','Nomor HP wajib diisi!','err'); return; }
+  const btn = document.getElementById('btn-kirim');
+  btn.textContent = '⏳ Mengirim...'; btn.disabled = true;
+  try {
+    const url = new URL(API, location.href);
+    url.searchParams.set('resource','otp'); url.searchParams.set('action','kirim');
+    const res  = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})});
+    const data = await res.json();
+    if (!data.success) { setOtpMsg('msg1', data.message,'err'); return; }
+    otpPhone = phone;
+    document.getElementById('otp-s1').style.display = 'none';
+    document.getElementById('otp-s2').style.display = 'block';
+    setOtpMsg('msg2','✅ OTP dikirim ke WhatsApp '+phone,'ok');
+  } catch(e) {
+    setOtpMsg('msg1','Error: '+e.message,'err');
+  } finally {
+    btn.textContent = '📱 Kirim OTP ke WhatsApp'; btn.disabled = false;
+  }
+}
+
+async function verifyOTP() {
+  const kode  = document.getElementById('otp-kode').value.trim();
+  const pass  = document.getElementById('otp-pass').value.trim();
+  const pass2 = document.getElementById('otp-pass2').value.trim();
+  if (!kode || kode.length < 6) { setOtpMsg('msg2','Masukkan kode OTP 6 digit!','err'); return; }
+  if (!pass || pass.length < 6) { setOtpMsg('msg2','Password minimal 6 karakter!','err'); return; }
+  if (pass !== pass2)           { setOtpMsg('msg2','Konfirmasi password tidak cocok!','err'); return; }
+  try {
+    const url = new URL(API, location.href);
+    url.searchParams.set('resource','otp'); url.searchParams.set('action','verifikasi');
+    const res  = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:otpPhone,kode,password:pass})});
+    const data = await res.json();
+    if (!data.success) { setOtpMsg('msg2', data.message,'err'); return; }
+    setOtpMsg('msg2','✅ Password berhasil diubah! Silakan login.','ok');
+    setTimeout(() => { closeOtpModal(); document.getElementById('u').value=''; document.getElementById('p').value=''; }, 2000);
+  } catch(e) {
+    setOtpMsg('msg2','Error: '+e.message,'err');
+  }
+}
+</script>
+</body>
+</html>
